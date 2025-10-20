@@ -1,8 +1,35 @@
 # healthcare.py
 
+import os
+import sys
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load .env from project root
+load_dotenv(Path(__file__).parent.parent / '.env')
+
+# Prefer local source checkout without requiring a global install
+_project_root = Path(__file__).resolve().parents[1]
+_src_path = _project_root / "src"
+if _src_path.exists() and str(_src_path) not in sys.path:
+    sys.path.insert(0, str(_src_path))
+
 import parlant.sdk as p
 import asyncio
 from datetime import datetime
+
+
+def _select_nlp_provider() -> p.Callable[[p.Container], p.NLPService]:
+    if os.getenv("OPENAI_API_KEY"):
+        return p.NLPServices.openai
+    if os.getenv("OLLAMA_HOST") or os.getenv("OLLAMA_BASE_URL"):
+        return p.NLPServices.ollama
+    print(
+        "Missing NLP provider configuration. Set OPENAI_API_KEY for OpenAI, "
+        "or configure OLLAMA_HOST/OLLAMA_BASE_URL for Ollama.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
 
 
 @p.tool
@@ -163,7 +190,7 @@ async def create_lab_results_journey(server: p.Server, agent: p.Agent) -> p.Jour
 
 
 async def main() -> None:
-    async with p.Server() as server:
+    async with p.Server(nlp_service=_select_nlp_provider()) as server:
         agent = await server.create_agent(
             name="Healthcare Agent",
             description="Is empathetic and calming to the patient.",

@@ -25,7 +25,6 @@ coloredlogs = "^15.0.1"
 contextvars = "^2.4"
 croniter = "^5.0.1"
 fastapi = "0.115.12"
-fastmcp = "2.6.1"
 httpx = "^0.28.1"
 jinja2 = "^3.1.6"
 jsonfinder = "^0.4.2"
@@ -72,6 +71,8 @@ transformers = { version = "^4.46.2", optional = true }
 litellm = { version = "^1.61.16", optional = true }
 pymongo = { version = "^4.11.1", optional = true }
 fireworks-ai = { version = "^0.19.19", optional = true }
+pydantic = "2.12.2"
+fastmcp = "^2.7.0"
 
 
 [tool.poetry.group.dev.dependencies]
